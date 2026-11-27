@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#FFF8F0">
+<title>你画我猜</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="shell">
+
+  <!-- ============ 首页 ============ -->
+  <section class="screen" id="s-home">
+    <div class="home-art">
+      <div class="blob b1"></div>
+      <div class="blob b2"></div>
+      <div class="doodle d1">✏️</div>
+      <div class="doodle d2">🎨</div>
+      <div class="doodle d3">🖍️</div>
+      <h1 class="logo"><span>你</span><span>画</span><span>我</span><span>猜</span></h1>
+      <p class="logo-sub">和朋友一起，画着比划着猜</p>
+    </div>
+
+    <div class="card home-card">
+      <label class="field-label">你的昵称</label>
+      <input id="nick" class="input" maxlength="10" placeholder="起个好记的名字" autocomplete="off">
+      <div class="avatar-row" id="avatarRow"></div>
+    </div>
+
+    <button class="btn primary" id="btnCreate">创建房间</button>
+    <button class="btn ghost" id="btnJoinOpen">输入房间号加入</button>
+
+    <div class="code-row" id="codeRow">
+      <input class="code-cell" maxlength="1" inputmode="numeric" autocomplete="off">
+      <input class="code-cell" maxlength="1" inputmode="numeric" autocomplete="off">
+      <input class="code-cell" maxlength="1" inputmode="numeric" autocomplete="off">
+      <input class="code-cell" maxlength="1" inputmode="numeric" autocomplete="off">
+      <input class="code-cell" maxlength="1" inputmode="numeric" autocomplete="off">
+      <input class="code-cell" maxlength="1" inputmode="numeric" autocomplete="off">
+    </div>
+
+    <div class="home-foot">
+      <button class="linkbtn" id="btnRank">🏆 排行榜</button>
+      <button class="linkbtn" id="btnServer">⚙️ 服务器</button>
+    </div>
+    <div class="home-note">6 位房间号，同一房间就能一起玩</div>
+  </section>
+
+  <!-- ============ 房间大厅 ============ -->
+  <section class="screen" id="s-lobby">
+    <div class="topbar">
+      <button class="iconbtn" id="btnLeaveLobby">←</button>
+      <span class="topbar-title">游戏房间</span>
+      <button class="iconbtn" id="btnShareLobby">↗</button>
+    </div>
+
+    <div class="roomcode-card">
+      <div class="rc-left">
+        <div class="rc-label">房间号</div>
+        <div class="rc-code" id="roomCodeText">000 000</div>
+      </div>
+      <button class="rc-copy" id="btnCopyCode">复制</button>
+    </div>
+
+    <div class="players-head">
+      <b>玩家 <span id="playerCount">1/8</span></b>
+      <span class="muted">把房号发给朋友</span>
+    </div>
+    <div class="players-grid" id="playersGrid"></div>
+
+    <div class="card settings-card">
+      <div class="settings-title">房间设置</div>
+      <div class="set-row">
+        <span class="set-label">👥 人数</span>
+        <div class="stepper" data-key="maxPlayers">
+          <button class="step-btn minus">−</button>
+          <span class="step-val" id="setMaxPlayers">8 人</span>
+          <button class="step-btn plus">+</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <span class="set-label">🔄 回合</span>
+        <div class="stepper" data-key="rounds">
+          <button class="step-btn minus">−</button>
+          <span class="step-val" id="setRounds">3 轮</span>
+          <button class="step-btn plus">+</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <span class="set-label">⏱ 画图时长</span>
+        <div class="stepper" data-key="drawSec">
+          <button class="step-btn minus">−</button>
+          <span class="step-val" id="setDrawSec">60 秒</span>
+          <button class="step-btn plus">+</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <span class="set-label">🃏 词库</span>
+        <div class="stepper" data-key="difficulty">
+          <button class="step-btn minus">−</button>
+          <span class="step-val" id="setDifficulty">进阶</span>
+          <button class="step-btn plus">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="lobby-actions">
+      <button class="btn primary" id="btnStartGame">开始游戏</button>
+      <button class="btn ghost" id="btnReady">准备</button>
+    </div>
+    <div class="lobby-tip" id="lobbyTip">房主才能开始游戏</div>
+  </section>
+
+  <!-- ============ 对局 ============ -->
+  <section class="screen" id="s-game">
+    <div class="game-top">
+      <div class="timer">
+        <div class="timer-bar"><i id="timerFill"></i></div>
+        <span class="timer-text" id="timerText">45″</span>
+      </div>
+      <div class="wordcard" id="wordCard">
+        <span class="wc-label" id="wordLabel">只有你能看到</span>
+        <span class="wc-word" id="wordText">—</span>
+      </div>
+    </div>
+
+    <div class="scorestrip" id="scoreStrip"></div>
+
+    <div class="boardwrap" id="boardWrap">
+      <canvas id="board"></canvas>
+      <div class="board-empty" id="boardEmpty">等画手落笔…</div>
+      <div class="board-tag" id="artistTag"></div>
+      <div class="bingo-fly" id="bingoFly"></div>
+    </div>
+
+    <div class="toolbar" id="toolbar">
+      <div class="colors" id="colorRow"></div>
+      <div class="tools">
+        <div class="widths" id="widthRow"></div>
+        <button class="toolbtn" id="btnUndo" title="撤销">↺</button>
+        <button class="toolbtn" id="btnClear" title="清空">🗑</button>
+      </div>
+    </div>
+
+    <div class="play-area">
+      <div class="chatlist" id="chatList"></div>
+      <div class="inputrow" id="inputRow">
+        <input id="guessInput" class="input guess-input" maxlength="20" placeholder="输入你的答案…" autocomplete="off">
+        <button class="sendbtn" id="btnSend">➤</button>
+      </div>
+      <div class="artist-hint" id="artistHint">你是画手，把词画出来吧</div>
+    </div>
+  </section>
+
+  <!-- ============ 排行榜 ============ -->
+  <section class="screen" id="s-rank">
+    <div class="topbar">
+      <button class="iconbtn" id="btnRankBack">←</button>
+      <span class="topbar-title">排行榜</span>
+      <span style="width:36px"></span>
+    </div>
+    <div class="rank-tabs">
+      <button class="rank-tab active" data-tab="local">本机最佳</button>
+      <button class="rank-tab" data-tab="room">房间战绩</button>
+    </div>
+    <div id="rankBody" class="rank-body"></div>
+  </section>
+
+  <!-- ============ 浮层 ============ -->
+  <div class="overlay" id="resultOverlay">
+    <div class="sheet">
+      <div class="ro-eyebrow" id="resRound">第 1 回合结束</div>
+      <div class="ro-answer">答案：<span id="resWord">—</span></div>
+      <div class="ro-events" id="resEvents"></div>
+      <button class="btn primary" id="btnNextRound">下一回合</button>
+      <div class="ro-auto" id="resAuto">8 秒后自动开始</div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overOverlay">
+    <div class="sheet">
+      <div class="ro-eyebrow">本局结束</div>
+      <div class="ro-answer">最终排名</div>
+      <div class="ranking" id="finalRanking"></div>
+      <button class="btn primary" id="btnRematch">再来一局</button>
+      <button class="btn ghost small" id="btnBackLobby">返回大厅</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="serverOverlay">
+    <div class="sheet">
+      <div class="ro-eyebrow">服务器设置</div>
+      <p class="muted" style="margin:6px 0 12px">默认连公网房间服；同一 WiFi 时可填电脑的局域网地址。</p>
+      <input class="input" id="serverInput" placeholder="wss://… 或 ws://192.168.1.5:3000/ws">
+      <div class="sheet-btns">
+        <button class="btn ghost small" id="btnServerDefault">恢复默认</button>
+        <button class="btn primary small" id="btnServerSave">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div class="reconnect" id="reconnectBar">正在重连…</div>
+</div>
+
+<script src="config.js"></script>
+<script src="board.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
